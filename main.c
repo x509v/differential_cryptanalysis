@@ -80,9 +80,6 @@ static int build_probability_tables(
             sizes[unique_idx]++;
         } else {
             unique_idx++;
-            if (unique_idx == 2) {
-                break;
-            }
             unique[unique_idx] = dp_s_flatten[i];
             sizes[unique_idx] = 1;
         }
@@ -187,21 +184,7 @@ static void write_round_zero_upper_bounds(
             }
 
             bits -= 1;
-            double *our_probs = probs[bits];
-            unsigned long long *our_sizes = probs_sizes[bits];
-            int our_length = probs_lengths[bits];
-            uint64_t remaining = number_of_transitions;
-            int k = 0;
-
-            while (k < our_length) {
-                if (remaining < our_sizes[k]) {
-                    sum += remaining * our_probs[k];
-                    break;
-                }
-                sum += our_sizes[k] * our_probs[k];
-                remaining -= our_sizes[k];
-                k++;
-            }
+            sum = probs[bits][0];
             write_to_file64(gamma, beta, 0, sum, STATE_SIZE * STATE_SIZE);
         }
     }

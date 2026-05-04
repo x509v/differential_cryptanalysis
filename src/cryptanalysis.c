@@ -177,6 +177,7 @@ ACCURACY_TYPE count_p(ACCURACY_TYPE p, uint16_t beta, uint16_t mask) {
             power_of_p += 1;
         }
     }
+    power_of_p -= count_bits_under_mask;
 
     for (int i = 0; i < power_of_p; ++i) {
         final_p *= p;
@@ -209,7 +210,7 @@ ACCURACY_TYPE count_p64(ACCURACY_TYPE p, uint8_t beta, uint8_t mask) {
 }
 
 int count_alpha_beta(uint8_t gamma, uint8_t beta, uint8_t mask) {
-    uint8_t new_mask = !mask;
+    uint8_t new_mask = ~mask;
     for (int i = 0; i < 8; i++) {
         if (new_mask >> i & 0x1) {
             if (gamma >> i != beta >> i) {

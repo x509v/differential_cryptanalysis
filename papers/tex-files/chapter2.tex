@@ -1,0 +1,771 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{indentfirst}
+
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+
+\setlength{\parindent}{1.25cm}
+
+\begin{document}
+
+\setcounter{chapter}{1}
+
+% =========================================================
+\chapter{Security Estimates Against Differential Cryptanalysis}
+% =========================================================
+
+This chapter presents the theory and key definitions of differential cryptanalysis
+required for understanding the material that follows. A formal theory of security
+against differential cryptanalysis and the fundamentals of SP-network cryptanalysis
+are provided.
+
+% ---------------------------------------------------------
+\section{Theoretical Background on Differential Cryptanalysis}
+% ---------------------------------------------------------
+
+Let $\circ$ and $\bullet$ be binary operations defined on $V_n$.
+\begin{enumerate}
+  \item $(V_n,\circ)$ and $(V_n,\bullet)$ are abelian groups;
+  \item the neutral element of both operations is the zero vector.
+\end{enumerate}
+The \textit{differential cryptanalysis scheme} proceeds as follows:
+\begin{enumerate}
+  \item Find $\alpha$ and $\beta$ such that
+        \[
+          p = \Pr\bigl\{x'_{r-1} = x_{r-1} \bullet \beta \mid x'_0 = x_0 \circ \alpha\bigr\}
+          \gg \frac{1}{2^n};
+        \]
+  \item Collect $N$ pairs $(x,x')$ with $x' = x \circ \alpha$ and the corresponding
+        ciphertexts $(y,y')$;
+  \item For each key candidate $k_r$:
+        \begin{itemize}
+          \item decrypt $(y,y')$ to obtain $(x_{r-1}, x'_{r-1})$;
+          \item check whether $x'_{r-1} = x_{r-1} \bullet \beta$ holds.
+        \end{itemize}
+  \item The correct key $k_r$ is the one for which the equality holds most often.
+\end{enumerate}
+
+\subsection{Formal Theory of Differential Cryptanalysis}
+
+Let $f : V_n \to V_n$.\\
+$(\circ,\bullet)$ is a pair of operations. A differential of $f$ is a pair
+$(\alpha,\beta)\in V_n^2$.
+
+\textbf{Event:} $\alpha \xrightarrow{f} \beta$ means $f(x \circ \alpha) = f(x) \bullet \beta$.
+
+\begin{definition}
+The \textbf{differential probability} is defined as
+\[
+  DP^{f}_{\circ,\bullet}(\alpha,\beta)
+  = \frac{1}{2^n}\sum_{x}\bigl[f(x \circ \alpha) = f(x) \bullet \beta\bigr].
+\]
+\end{definition}
+
+The most relevant quantity for a cryptanalyst is the maximum differential probability.
+
+\begin{definition}
+The \textbf{Maximum Differential Probability} is defined as
+\[
+  MDP_{\circ,\bullet}(f) = \max_{\substack{\alpha \neq 0 \\ \beta}}
+  DP^{f}_{\circ,\bullet}(\alpha,\beta).
+\]
+\end{definition}
+
+\textbf{Properties of $DP^f(\alpha,\beta)$:}
+\begin{enumerate}
+  \item $DP^f(0,\beta) = [\beta = 0]$, $\forall\beta$;
+  \item $\forall\alpha$: $DP^f(\alpha,0) = [\alpha=0]$ if $f$ is bijective;
+  \item $\forall\alpha$: $\displaystyle\sum_{\beta} DP^f(\alpha,\beta) = 1$ (total
+        probability formula);
+  \item $\forall\beta$: $\displaystyle\sum_{\alpha} DP^f(\alpha,\beta) = 1$ if
+        $f$ is a bijection.
+\end{enumerate}
+
+\subsection{Formal Theory of Security Against Differential Cryptanalysis}
+
+This subsection provides the definitions needed to derive security estimates.
+
+Let $f_k : V_n \times K \to V_n$ be a keyed function.
+
+The differential probability for a keyed function is:
+\[
+  DP^{f_k}_{\circ,\bullet}[k](\alpha,\beta)
+  = \frac{1}{2^n}\sum_{x}\bigl[f_k(x \circ \alpha) = f_k(x) \bullet \beta\bigr].
+\]
+
+\begin{definition}[Expected Differential Probability]
+\[
+  EDP^{f_k}_{\circ,\bullet}(\alpha,\beta)
+  = \frac{1}{|K|\cdot 2^n}\sum_{k}\sum_{x}
+    \bigl[f_k(x \circ \alpha) = f_k(x) \bullet \beta\bigr].
+\]
+This probability is averaged over all keys.
+\end{definition}
+
+\begin{definition}[Maximum Expected Differential Probability]
+\[
+  MEDP_{\circ,\bullet}(f) = \max_{\substack{\alpha \neq 0\\\beta}}
+  EDP^{f}_{\circ,\bullet}(\alpha,\beta).
+\]
+\end{definition}
+
+Again, the cryptanalyst is interested in the maximum values of differentials.
+
+\begin{definition}[Key-averaged differential probability at plaintext $x$]
+\[
+  DP^{f_k}_{\circ,\bullet}(x,\alpha,\beta)
+  = \frac{1}{|K|}\sum_{k}\bigl[f_k(x \circ \alpha) = f_k(x) \bullet \beta\bigr].
+\]
+Here the plaintext is fixed and averaging is over keys.
+\end{definition}
+
+\begin{definition}[Maximum differential probability over all plaintexts]
+\[
+  MDP_{\circ,\bullet}(f) = \max_{\substack{\alpha \neq 0\\\beta\\x}}
+  DP^{f_k}_{\circ,\bullet}(x,\alpha,\beta).
+\]
+\end{definition}
+
+\textbf{Properties:}
+\begin{enumerate}
+  \item $\forall\beta,\forall x$: $DP^{f_k}(x,0,\beta)=[\beta=0]$;
+  \item $\forall\alpha,\forall x$: $DP^{f_k}(x,\alpha,0)=[\alpha=0]$;
+  \item $\forall\alpha,\forall x$: $\displaystyle\sum_{\beta}DP^{f_k}(x,\alpha,\beta)=1$;
+  \item $\forall\beta,\forall x$: $\displaystyle\sum_{\alpha}DP^{f_k}(x,\alpha,\beta)=1$
+        if $f_k$ is a bijection for all $k$;
+  \item all properties hold for $EDP$ as well;
+  \item $MDP_{\circ,\bullet}(f_k) \geqslant MEDP_{\circ,\bullet}(f_k)$.
+\end{enumerate}
+
+\begin{definition}
+A mapping $f_k$ is called \textbf{Markov} with respect to operations $\circ$,
+$\bullet$ if
+\[
+  \forall x,\alpha,\beta:\quad
+  DP^{f_k}_{\circ,\bullet}(x,\alpha,\beta) = DP^{f_k}_{\circ,\bullet}(0,\alpha,\beta)
+  \;\Rightarrow\;
+  DP^{f_k}_{\circ,\bullet}(x,\alpha,\beta) = EDP^{f_k}(\alpha,\beta).
+\]
+\end{definition}
+
+\begin{lemma}
+If $f_k$ and $g_k$ are Markov with respect to $\circ$,$\bullet$, then the function
+$u_{k_1,k_2}(x) = f_{k_1}(x)*g_{k_2}(x)$, where $k_1$ and $k_2$ are independent,
+is also Markov.
+\end{lemma}
+
+\begin{lemma}
+Let $f_k$ be Markov with respect to $\circ$,$\oplus$, and $g_k$ be Markov with
+respect to $\oplus$,$\bullet$. Then $v_{k_1,k_2}(x) = g_{k_2}(f_{k_1}(x))$, where
+$k_1$, $k_2$ are independent, is also Markov with respect to $\circ$,$\bullet$.
+\end{lemma}
+
+\begin{lemma}
+If $f_k = s(x \circ k)$ where $s : V_n \to V_n$, then $f_k$ is Markov with respect
+to $\circ$,$\bullet$ for any operation $\bullet$.
+\end{lemma}
+
+\begin{definition}
+A \textbf{Markov cipher} is an iterative block cipher whose round transformations are
+Markov with respect to a consistent sequence of operations.
+\end{definition}
+
+The notion of a Markov cipher is needed to obtain upper bounds on differential
+probabilities for non-Markov ciphers.
+
+\begin{definition}
+A \textbf{differential characteristic} is a sequence
+\[
+  \Omega = (\omega_0,\omega_1,\ldots,\omega_r),\quad
+  \omega_i \in V_n,\;\omega_i \neq 0.
+\]
+\end{definition}
+
+\begin{definition}[Differential Characteristic Probability]
+\[
+  DCP^{E}_{\circ}(\Omega,x_0)
+  = \sum_{k_1}\sum_{k_2}\cdots\sum_{k_r}
+    \left(\prod_{i=1}^{r}
+      \Bigl[F^{(i)}_{k_i}(x_{i-1}\circ\omega_{i-1})
+            = F^{(i)}_{k_i}(x_{i-1})\circ\omega_i\Bigr]
+    \right).
+\]
+\end{definition}
+
+\begin{definition}[Expected Differential Characteristic Probability]
+\[
+  EDCP^{E}_{\circ}(\Omega)
+  = \frac{1}{2^n}\sum_{x_0} DCP^{E}_{\circ}(\Omega,x_0)
+  = \Pr\!\left\{
+      \omega_0 \xrightarrow{F^{(1)}} \omega_1
+              \xrightarrow{F^{(2)}} \cdots
+              \xrightarrow{F^{(r)}} \omega_r
+    \right\}.
+\]
+\end{definition}
+
+This is the probability that difference $\omega_0$ propagates to $\omega_1$ after
+the first round, $\omega_1$ propagates to $\omega_2$ after the second round, and so on.
+
+\begin{theorem}[Vaudenay]
+If $E$ is Markov with respect to $\circ$, then
+\[
+  \forall\Omega,\forall x_0:\quad
+  DCP^{E}_{\circ}(\Omega,x_0)
+  = EDCP^{E}_{\circ}(\Omega)
+  = \prod_{i=1}^{r} EDP^{F_i}_{\circ}(\omega_{i-1},\omega_i).
+\]
+\end{theorem}
+
+\begin{theorem}[Oleksijchuk, Kovalchuk]
+In the general case:
+\[
+  \forall\Omega,\forall x_0:\quad
+  DCP^{E}_{\circ}(\Omega,x_0)
+  \leqslant \prod_{i=1}^{r}\max_{z}\, DP^{F_i}_{\circ}(z,\omega_{i-1},\omega_i).
+\]
+\end{theorem}
+
+\textit{Provable security} against differential cryptanalysis is achieved when
+$MEDP(E) \leqslant 2^{-c}$, where $c = 80$.
+
+\textit{Practical security} against differential cryptanalysis is achieved when
+$MEDCP(E) \leqslant 2^{-c}$, where $c = 80$.
+
+\subsection{Differential Cryptanalysis of SP-Networks}
+
+This subsection presents the ideas and theoretical background needed to understand
+Kelicher's approach. In 2001, Joan Daemen and Vincent Rijmen introduced the
+Wide Trail design strategy. The idea is that instead of using complex S-boxes, one
+should make the propagation of changes through each S-box as wide as possible.
+
+\begin{definition}
+A \textbf{generalized SP-network} is a mapping $F_k(x) = L(S_k(x))$, where
+$S_k(x) = \bigl(S_1(x_1,k_1),\ldots,S_m(x_m,k_m)\bigr)$ and
+$k = (k_1,\ldots,k_m)$.
+\end{definition}
+
+We can represent $V_n = \{0,1\}^n$ as a tuple of vectors $(V_t)^m$ with $n = t\cdot m$.
+A vector $x \in V_n$ is then written as $x = (x_1, x_2, \ldots, x_m)$ where
+$x_i \in V_t$.
+
+\begin{definition}
+The \textbf{weight} of a vector is $wt(x) = \#\{i : x_i \neq 0\}$.
+\end{definition}
+
+\begin{definition}
+An \textbf{active word} is a coordinate of a vector that is non-zero.
+\end{definition}
+
+\begin{definition}
+An \textbf{active S-box} is an S-box in the cipher to which a non-zero difference is
+assigned during encryption.
+\end{definition}
+
+\begin{definition}
+The \textbf{branch number} of a linear layer $L$ is
+$B(L) = \min_{x \neq 0}\{wt(x) + wt(L(x))\}$.
+\end{definition}
+
+This index measures how widely non-zero bytes propagate through the linear layer.
+
+% ---------------------------------------------------------
+\section{Algorithm for Constructing Security Estimates}
+% ---------------------------------------------------------
+
+Kelicher's idea is to replace exact difference values $\alpha$ and $\beta$ with
+activity patterns (templates). This section presents algorithms for estimating
+differential probabilities of PSP-networks, which are adaptations of Yakovlev's
+algorithm for non-Markov SP-networks.
+
+For $\alpha \in V_n = (V_u)^m$, define the template $T\alpha = \hat{\alpha} \in V_m$
+by the rule:
+\[
+  \hat{\alpha}_i =
+  \begin{cases}
+    0, & \text{if } \alpha_i = 0,\\
+    1, & \text{if } \alpha_i \neq 0.
+  \end{cases}
+\]
+
+A difference template encodes the configuration of active S-boxes, i.e., it
+indicates which S-boxes receive a non-zero difference word.
+
+Using templates, for each round count $r$ one can construct a matrix
+$UB^{[r]}(\hat{\alpha},\hat{\beta})$ such that:
+\[
+  \forall x,\alpha,\beta:\quad
+  DP^{[r]}(x,\alpha,\beta) \leqslant UB^{[r]}(\hat{\alpha},\hat{\beta}).
+\]
+
+We first introduce the definition of a generalized PSP-network.
+
+\begin{definition}
+A \textbf{generalized $r$-round PSP-network} is a transformation
+\[
+  E : V_n \times K^r \to V_n,
+\]
+which is a composition of $r$ round transformations of the form $F_k(x) = L(PS_k(x))$,
+where:
+\begin{enumerate}
+  \item $L$ is a linear transformation with respect to operation $\circ$;
+  \item the function $PS_k(x)$ has the form
+        \[
+          PS_k(x) = \bigl(PS_1(x_1,k_1),\;PS_2(x_2,k_2),\;\ldots,\;PS_m(x_m,k_m)\bigr).
+        \]
+\end{enumerate}
+\end{definition}
+
+$PS_k(x)$ replaces the function $S(x)$ of an ordinary SP-network, reducing the
+computational complexity of the PSP-network.
+
+Given $PS(x)$, there exist index sets $I_S$ and $I_{ID}$ with
+$I_S \cup I_{ID} = \{1,2,\ldots,m\}$ and $I_S \cap I_{ID} = \varnothing$, such that
+coordinates indexed by $I_S$ pass through ordinary S-boxes while those indexed by
+$I_{ID}$ do not.
+
+For $PS_k(x)$ the following relation holds:
+\[
+  DP^{PS_k(x)}(x,\alpha,\beta)
+  = \prod_{i \in I_S} DP^{PS_i}(x_i;\alpha_i,\beta_i)
+    \cdot \prod_{i \in I_{ID}} [\alpha_i = \beta_i].
+\]
+
+To build upper security bounds we refine the PSP-network representation as an
+iterative cipher: the first round is $F_{k_1} = PS_{k_1}(x)$ and all subsequent
+rounds have the form $F_k(x) = PS_k(L(x))$.
+
+Then the following upper bound holds:
+\begin{align*}
+  DP^r(z;\alpha,\beta)
+  &\leqslant \sum_{\gamma} DP^{[r-1]}(z;\alpha,\gamma)
+    \cdot \max_{y} DP^{PS}\!\bigl(L(y);L(\gamma),\beta\bigr) \\
+  &= \sum_{\gamma} DP^{[r-1]}
+    \cdot \prod_{i \in I_S} \max_{y_i} DP^{PS_i}(y_i;\hat{\gamma}_i,\beta_i)
+    \cdot \prod_{i \in I_{ID}} [\hat{\gamma}_i = \beta_i] \\
+  &\leqslant \sum_{\hat{\gamma}} UB^{[r-1]}(\hat{\alpha},\hat{\gamma})
+    \cdot \sum_{\gamma:\,T\gamma=\hat{\gamma}}
+    \prod_{i \in I_S} \max_{y_i} DP^{PS_i}(y_i;\hat{\gamma}_i,\beta_i)
+    \cdot \prod_{i \in I_{ID}} [\hat{\gamma}_i = \hat{\beta}_i],
+\end{align*}
+where $\hat{\gamma} = L(y)$.
+
+Denote by $W[\hat{a},\hat{b}]$ the number of ways that linear transformation $L$ maps
+a given input template $\hat{a}$ to a given output template $\hat{b}$:
+\[
+  W[\hat{a},\hat{b}] = \#\{x \in V_n : Tx = \hat{a},\; T(L(x)) = \hat{b}\}.
+\]
+
+Thus we obtain the bound:
+\[
+  DP^{[r-1]}(z;\alpha,\beta)
+  \leqslant \sum_{\hat{\gamma}}
+    UB^{[r-1]}(\hat{\alpha},\hat{\gamma})
+    \cdot W[\hat{\gamma},\hat{\beta}]
+    \cdot p^{\,wt(\hat{\beta})-\sum_{i \in I_{ID}}\hat{\beta}_i}
+    \cdot \prod_{i \in I_{ID}} [\hat{\gamma}_i = \hat{\beta}_i].
+\]
+
+\begin{algorithm}
+\caption{Upper bounds on differential probabilities of a PSP-network
+         without exact distribution values}
+\label{alg:2.1}
+\begin{algorithmic}[1]
+\Require PSP-network, number of rounds $r$
+\Ensure Upper bound matrix $UB^{[r]}(*,*)$
+\State \textbf{Precomputation:} matrix $W[\cdot,\cdot]$,\;
+       $p = \max\mathrm{MDP}(s_i)$
+\State \textbf{Initialization:}
+\For{all $\hat{\alpha},\hat{\beta}$}
+  \State $UB^{[1]}(\hat{\alpha},\hat{\beta})
+    \leftarrow p^{\,wt(\hat{\beta})-\sum_{i \in I_{ID}}\hat{\beta}_i}$
+\EndFor
+\For{$t = 2$ \textbf{to} $r$}
+  \For{all $\hat{\beta}$}
+    \State $M \leftarrow \max_{\hat{\gamma}}\,UB^{[t-1]}(\hat{\gamma},\hat{\beta})$
+    \For{all $\hat{\alpha}$}
+      \State $UB^{[t]}(\hat{\alpha},\hat{\beta}) \leftarrow
+        \min\!\left\{M,\;\sum_{\hat{\gamma}}
+          UB^{[t-1]}(\hat{\alpha},\hat{\gamma})
+          \cdot W[\hat{\gamma},\hat{\beta}]
+          \cdot p^{\,wt(\hat{\beta})-\sum_{i \in I_{ID}}\hat{\beta}_i}
+          \cdot \prod_{i \in I_{ID}}[\hat{\gamma}_i = \hat{\beta}_i]
+        \right\}$
+    \EndFor
+  \EndFor
+\EndFor
+\State \Return $UB^{[r]}$
+\end{algorithmic}
+\end{algorithm}
+
+This algorithm can be improved by using the exact S-box differential distributions,
+since the maximum differential probability may occur fewer than $W[\hat{a},\hat{b}]$
+times.
+
+Let $u_i(A)$, where $A = \{1,\ldots,m\}$, be the sequence of non-zero differential
+probabilities for combinations of $A$ active S-boxes, sorted in descending order.
+
+Then the following bound on the differential probability holds:
+\[
+  DP^{[r]}(z;\alpha,\beta)
+  \leqslant
+  \sum_{\hat{\gamma}:\,W[\hat{\gamma},\hat{\beta}]>0}
+  \left(
+    UB^{[r-1]}(\hat{\alpha},\hat{\gamma})
+    \cdot \sum_{i=1}^{W[\hat{\gamma},\hat{\beta}]}
+      u_i\!\left(wt(\hat{\beta}) - \sum_{j \in I_{ID}}\hat{\beta}_j\right)
+    \cdot \prod_{j \in I_{ID}}[\hat{\gamma}_j = \hat{\beta}_j]
+  \right).
+\]
+
+The refined estimate for $UB^{[r]}(\hat{\alpha},\hat{\beta})$ is therefore:
+\begin{align*}
+  UB^{[r]}(\hat{\alpha},\hat{\beta}) = \min\Biggl\{
+  &\max_{\hat{\gamma}}\,UB^{[r-1]}(\hat{\gamma},\hat{\beta}),\\
+  &\sum_{\hat{\gamma}:\,W[\hat{\gamma},\hat{\beta}]>0}
+    \left(
+      UB^{[r-1]}(\hat{\alpha},\hat{\gamma})
+      \cdot \sum_{i=1}^{W[\hat{\gamma},\hat{\beta}]}
+        u_i\!\left(wt(\hat{\beta}) - \sum_{j \in I_{ID}}\hat{\beta}_j\right)
+      \cdot \prod_{j \in I_{ID}}[\hat{\gamma}_j = \hat{\beta}_j]
+    \right)
+  \Biggr\}.
+\end{align*}
+
+\begin{algorithm}
+\caption{Upper bounds on differential probabilities of a PSP-network
+         with exact distribution values}
+\label{alg:2.2}
+\begin{algorithmic}[1]
+\Require PSP-network, number of rounds $r$
+\Ensure Upper bound matrix $UB^{[r]}(*,*)$
+\State \textbf{Precomputation:} matrix $W[\cdot,\cdot]$,\;
+       distributions $u_i(A)$, $A \in \{1,\ldots,m\}$
+\State \textbf{Initialization:}
+\For{all $\hat{\alpha},\hat{\beta}$}
+  \State $UB^{[1]}(\hat{\alpha},\hat{\beta})
+    \leftarrow p^{\,wt(\hat{\beta})-\sum_{i \in I_{ID}}\hat{\beta}_i}$
+\EndFor
+\For{$t = 2$ \textbf{to} $r$}
+  \For{all $\hat{\beta}$}
+    \State $M \leftarrow \max_{\hat{\gamma}}\,UB^{[t-1]}(\hat{\gamma},\hat{\beta})$
+    \For{all $\hat{\alpha}$}
+      \State $UB^{[t]}(\hat{\alpha},\hat{\beta}) \leftarrow \min\Biggl\{M,$
+      \Statex \qquad\qquad $\displaystyle
+        \sum_{\hat{\gamma}:\,W[\hat{\gamma},\hat{\beta}]>0}
+        \!\left(
+          UB^{[t-1]}(\hat{\alpha},\hat{\gamma})
+          \cdot \sum_{i=1}^{W[\hat{\gamma},\hat{\beta}]}
+            u_i\!\left(wt(\hat{\beta})-\!\sum_{j \in I_{ID}}\hat{\beta}_j\right)
+          \cdot \prod_{j \in I_{ID}}[\hat{\gamma}_j=\hat{\beta}_j]
+        \right)\!\Biggr\}$
+    \EndFor
+  \EndFor
+\EndFor
+\State \Return $UB^{[r]}$
+\end{algorithmic}
+\end{algorithm}
+
+\section*{Conclusions to Chapter 2}
+
+This chapter reviewed the theoretical foundations of differential cryptanalysis
+needed to construct algorithms for computing upper bounds on differential security.
+Kelicher's ideas and Yakovlev's adaptation of them to non-Markov ciphers were used
+to build and refine the existing algorithms. The next chapter presents and analyses
+the security estimates obtained for PSP-networks with various S-box configurations.
+
+% =========================================================
+\chapter{Practical Results}
+% =========================================================
+
+All algorithms were implemented in the C programming language (see Appendix~A).
+Experiments were carried out on a machine with the following specifications:
+\begin{itemize}
+  \item \textbf{Processor:} Intel Core i5-1165G7
+  \item \textbf{RAM:} 16~GB DDR4
+\end{itemize}
+All probability computations used the \texttt{double} type, which provides sufficient
+numerical precision.
+
+% ---------------------------------------------------------
+\section{Description of the Model Cipher}
+% ---------------------------------------------------------
+
+The study used a specially constructed model cipher with an AES-like structure, the
+only difference being that the state matrix has dimensions $4 \times 2$ instead of
+the standard $4 \times 4$.
+
+The main characteristics of the cipher are:
+\begin{enumerate}
+  \item \textbf{PS-layer (Substitution + Partial Selection):} Applied to a chosen
+        subset of state bytes. Active bytes are determined by a programmatically
+        specified mask. The experiments used only S-boxes from AES (see
+        Appendix~B), owing to their low differential probabilities.
+
+  \item \textbf{L-layer (Linear Layer):}
+        \begin{itemize}
+          \item Instead of the standard ShiftRows transformation (as in AES), a
+                simple byte swap is used.
+          \item The MixColumns transformation is taken unchanged from AES and
+                applied to each column of the state.
+        \end{itemize}
+\end{enumerate}
+
+% ---------------------------------------------------------
+\section{Description of Cipher Variants}
+% ---------------------------------------------------------
+
+Two algorithms, 4.1 and 4.2, were used to obtain the estimates. The primary
+characteristic under comparison is the S-box configuration.
+
+Two different ShiftRows operations were also applied: the first swaps rows 1 and 3,
+the second swaps rows 0 and 2.
+
+% ---------------------------------------------------------
+\section{Results of Algorithm 4.1}
+% ---------------------------------------------------------
+
+We first present the maximum differential probabilities for selected rounds, S-box
+configurations, and ShiftRows variants.
+
+\begin{table}[h]
+\centering
+\caption{ShiftRows comparison for Configuration 1}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Round} & \textbf{ShiftRows 1} & \textbf{ShiftRows 2} \\
+\hline
+2 & max\_probability $= 0.062255$ & max\_probability $= 0.062255$ \\
+4 & max\_probability $= 0.062255$ & max\_probability $= 0.062255$ \\
+5 & \textbf{Plateau:} max\_probability $= 0.062255$ & \textbf{Plateau:} max\_probability $= 0.062255$ \\
+\hline
+\end{tabular}
+\end{table}
+
+A plateau is reached when the probability distribution no longer changes across rounds.
+
+\begin{table}[h]
+\centering
+\caption{ShiftRows comparison for Configuration 2}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Round} & \textbf{ShiftRows 1} & \textbf{ShiftRows 2} \\
+\hline
+2 & max\_probability $= 0.015625$ & max\_probability $= 0.015625$ \\
+4 & max\_probability $= 0.015625$ & max\_probability $= 0.015625$ \\
+5 & \textbf{Plateau:} max\_probability $= 0.015625$ & \textbf{Plateau:} max\_probability $= 0.015625$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Unlike Configuration~1, the overall probability distribution is much worse, even
+though the maximum probability appears smaller. Both ShiftRows variants yield the
+same distribution. The value $0.015625$ equals the maximum differential probability
+of the AES S-box, meaning there exist $\alpha,\beta$ such that an active byte passes
+through the S-box only once across all rounds.
+
+\begin{table}[h]
+\centering
+\caption{ShiftRows comparison for Configuration 3}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Round} & \textbf{ShiftRows 1} & \textbf{ShiftRows 2} \\
+\hline
+2 & max\_probability $= 0.972823$ & max\_probability $= 0.972823$ \\
+4 & max\_probability $= 0.972823$ & max\_probability $= 0.972823$ \\
+5 & \textbf{Plateau:} max\_probability $= 0.972823$ & \textbf{Plateau:} max\_probability $= 0.972823$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The differential probabilities are very high; however, since Algorithm~2.1 yields
+only loose upper bounds, Algorithm~2.2 is expected to produce lower values.
+
+\begin{table}[h]
+\centering
+\caption{ShiftRows comparison for Configuration 4}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Round} & \textbf{ShiftRows 1} & \textbf{ShiftRows 2} \\
+\hline
+2 & max\_probability $= 0.003814$ & max\_probability $= 0.003814$ \\
+4 & max\_probability $= 0.000244$ & max\_probability $= 0.000244$ \\
+5 & \textbf{Plateau:} max\_probability $= 0.000244$ & \textbf{Plateau:} max\_probability $= 0.000244$ \\
+\hline
+\end{tabular}
+\end{table}
+
+For this configuration one can already observe the probabilities decreasing as the
+number of rounds increases.
+
+\begin{table}[h]
+\centering
+\caption{ShiftRows comparison for Configuration 5}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Round} & \textbf{ShiftRows 1} & \textbf{ShiftRows 2} \\
+\hline
+2 & max\_probability $= 0.244159$  & max\_probability $= 0.0152027$ \\
+4 & max\_probability $= 0.015625$  & max\_probability $= 0.000972$ \\
+5 & \textbf{Plateau:} max\_probability $= 0.015625$ & \textbf{Plateau:} max\_probability $= 0.000972$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Configuration~5 also shows decreasing probabilities with more rounds, and here the
+two ShiftRows variants produce different results.
+
+For reference, the probabilities for the standard SP-network with a full S-box layer
+are given below.
+
+\begin{table}[h]
+\centering
+\caption{Probabilities for the standard SP-network with a full S-box layer}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Round} & \textbf{max\_probability} \\
+\hline
+2 & $5.96 \times 10^{-8}$ \\
+4 & $1.33 \times 10^{-9}$ \\
+6 & \textbf{Plateau:} $8.8 \times 10^{-10}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------
+\section{Results of Algorithm 2.2}
+% ---------------------------------------------------------
+
+This section presents the results of Algorithm~\ref{alg:2.2}. The main focus is
+comparing the obtained probabilities against those from Algorithm~\ref{alg:2.1} to
+determine whether the tighter estimates are achieved.
+
+\begin{table}[h]
+\centering
+\caption{ShiftRows comparison for Configuration 1 (plateau at round 8)}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Round} & \textbf{ShiftRows 1} & \textbf{ShiftRows 2} \\
+\hline
+2 & max\_probability $= 0.000244$ & max\_probability $= 0.000244$ \\
+5 & max\_probability $= 0.000244$ & max\_probability $= 0.000244$ \\
+8 & \textbf{Plateau:} max\_probability $= 0.000244$ & \textbf{Plateau:} max\_probability $= 0.000244$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Compared to Algorithm~2.1, the differential probabilities decreased by a factor of
+255, confirming the correctness and higher efficiency of Algorithm~2.2.
+
+Furthermore, for most configurations the two ShiftRows variants turned out to be
+equivalent from the perspective of differential security estimates. Therefore, the
+comparison of ShiftRows variants is hereafter restricted to Configuration~5 only.
+
+\begin{table}[h]
+\centering
+\caption{Probabilities for Configuration 2}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Round} & \textbf{max\_probability} \\
+\hline
+2 & $0.015625$ \\
+4 & $0.015625$ \\
+6 & \textbf{Plateau:} $0.015625$ \\
+\hline
+\end{tabular}
+\end{table}
+
+No change is observed compared to Algorithm~2.1, confirming the inefficiency of
+this configuration.
+
+\begin{table}[h]
+\centering
+\caption{Probabilities for Configuration 3}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Round} & \textbf{max\_probability} \\
+\hline
+2 & $0.015625$ \\
+5 & $0.015625$ \\
+8 & \textbf{Plateau:} $0.015625$ \\
+\hline
+\end{tabular}
+\end{table}
+
+An improvement over Algorithm~2.1 is observed; however, the probabilities remain
+high — at a level similar to Configuration~2.
+
+\begin{table}[h]
+\centering
+\caption{Probabilities for Configuration 4}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Round} & \textbf{max\_probability} \\
+\hline
+2 & $0.000244$ \\
+4 & $2.0699 \times 10^{-7}$ \\
+7 & \textbf{Plateau:} $2.0699 \times 10^{-7}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Compared to Algorithm~2.1, the maximum probability is reduced by a factor of 1178.
+
+\begin{table}[h]
+\centering
+\caption{ShiftRows comparison for Configuration 5}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Round} & \textbf{ShiftRows 1} & \textbf{ShiftRows 2} \\
+\hline
+2 & $0.015625$               & $0.000244$ \\
+5 & $2.0699 \times 10^{-7}$ & $2.0699 \times 10^{-7}$ \\
+7 & \textbf{Plateau:} $2.0699 \times 10^{-7}$ & \textbf{Plateau:} $2.0699 \times 10^{-7}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+ShiftRows~2 is better in early rounds, but the two variants converge by round~5.
+Compared to Algorithm~2.1, the probability is reduced by a factor of 4695. The
+plateau value at round~7 is the same for Configurations~4 and~5.
+
+\section*{Conclusions to Chapter 3}
+
+This chapter obtained differential security estimates for various S-box
+configurations. It was shown that for almost all configurations the choice of
+ShiftRows operation makes no difference. The experiments confirm that the best
+configurations are those with the maximum number of S-boxes.
+
+% =========================================================
+\chapter*{Conclusions}
+\addcontentsline{toc}{chapter}{Conclusions}
+% =========================================================
+
+The cryptographic characteristics of the Zorro, Hades, and LowMC ciphers were
+comprehensively analysed, including their resistance to a wide range of attacks:
+differential, linear, boomerang, interpolation, and higher-order attacks.
+
+Modern approaches to security evaluation were employed, including Kelicher's ideas
+and Yakovlev's adaptation of them for non-Markov ciphers, making it possible to
+construct an efficient algorithm for computing upper bounds on differential strength.
+
+Experimental results showed that the choice of ShiftRows configuration has a
+negligible effect on overall security, while the decisive factor is the number of
+active S-boxes: the most secure configurations were those with the maximum number of
+S-boxes. This confirms the advantage of a full nonlinear layer over a partial one.
+
+Future work may investigate ciphers with $4 \times 4$ state matrices, allowing a
+broader range of S-box configurations to be explored. Other cryptanalytic techniques
+applicable to such SP-networks — such as linear cryptanalysis, Gr\"{o}bner basis
+attacks, or variants of differential cryptanalysis — could also be studied.
+
+\end{document}
